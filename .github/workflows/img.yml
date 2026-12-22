@@ -1,0 +1,23 @@
+name: img
+on:
+  workflow_dispatch:
+  push:
+    paths: ["image/**", ".github/workflows/img.yml"]
+permissions:
+  contents: read
+  packages: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Push marker image
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ACTOR: ${{ github.actor }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "$ACTOR" --password-stdin
+          IMG="ghcr.io/$(echo "$OWNER" | tr 'A-Z' 'a-z')/marker-img:latest"
+          docker build -t "$IMG" -f image/Dockerfile image
+          docker push "$IMG"
